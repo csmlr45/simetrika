@@ -298,8 +298,10 @@ export async function onRequestPost({ request, env }) {
     await socket.close();
     return response(200, { ok: true });
   } catch (error) {
-    const smtpCode = error instanceof Error ? Number(/code (\\d+)/.exec(error.message)?.[1] || 0) || null : null;
-    console.error("OX SMTP contact delivery failed", JSON.stringify({ stage: smtpStage, smtpCode }));
+    const errorType = error instanceof Error ? error.name : "Unknown";
+    const errorMessage = error instanceof Error ? error.message.slice(0, 180) : "Unknown error";
+    const smtpCode = Number(/code (\\d+)/.exec(errorMessage)?.[1] || 0) || null;
+    console.error("OX SMTP contact delivery failed", JSON.stringify({ stage: smtpStage, smtpCode, errorType, errorMessage }));
     try {
       await socket?.close();
     } catch {
@@ -307,7 +309,7 @@ export async function onRequestPost({ request, env }) {
     }
     const diagnosticMode = new URL(request.url).searchParams.get("smtp-diagnostic") === "1" && name.startsWith("TEST Simetrika");
     return response(502, diagnosticMode
-      ? { error: "delivery_failed", diagnostic: { stage: smtpStage, smtpCode, errorType: error instanceof Error ? error.name : "Unknown" } }
+      ? { error: "delivery_failed", diagnostic: { stage: smtpStage, smtpCode, errorType, errorMessage } }
       : { error: "delivery_failed" });
   }
 }
