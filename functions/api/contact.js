@@ -300,7 +300,7 @@ export async function onRequestPost({ request, env }) {
   } catch (error) {
     const errorType = error instanceof Error ? error.name : "Unknown";
     const errorMessage = error instanceof Error ? error.message.slice(0, 180) : "Unknown error";
-    const smtpCode = Number(/code (\\d+)/.exec(errorMessage)?.[1] || 0) || null;
+    const smtpCode = Number(/code (\d+)/.exec(errorMessage)?.[1] || 0) || null;
     console.error("OX SMTP contact delivery failed", JSON.stringify({ stage: smtpStage, smtpCode, errorType, errorMessage }));
     try {
       await socket?.close();
